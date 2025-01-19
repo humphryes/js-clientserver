@@ -5,16 +5,26 @@ import { join, dirname } from 'path';
 import { Server } from 'socket.io';
 
 // Initializing the app
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = dirname(__filename);
 const app = express();
 const server = createServer(app);
 const io = new Server(server);
 
 // Serves index.html
 app.get('/', (req, res) => {
-  res.send('<h1>Hello, world</h1>');
+	res.sendFile(join(__dirname, '../public/', 'index.html'));
+});
+
+// On client connection
+io.on('connection', (socket) => {
+	console.log(`User ${socket.id} connected`);
+	socket.on('disconnect', () => {
+		console.log(`User ${socket.id} disconnected`);
+	});
 });
 
 // Listening on port 2000.
 server.listen(2000, () => {
-    console.log('listening at http://localhost:2000');
+	console.log('Listening at http://localhost:2000');
 });
