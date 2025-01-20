@@ -28,32 +28,34 @@
 
 	<script>
 		"use strict";
-		const socket = io();
+		const NICKNAME = prompt('Enter your nickname:')?.trim() || 'Anonymous';
+		const socket = io({auth: {
+			nick: NICKNAME
+		}});
+
 		const chat_element = document.getElementById('chat');
 		const form_element = document.getElementById('form');
 		const input_element = document.getElementById('input');
 		const users_element = document.getElementById('users');
 
-		const userlist = new Set();
-
-		function regenerate_html_users() {
+		socket.on('userlist update', function(userlist) {
 			users_element.replaceChildren();
-			for (const user of userlist) {
+			for (const nick of userlist) {
 				var item = document.createElement('li');
-				item.textContent = `🟢 User ${user}`;
+				item.textContent = `🟢 ${nick}`;
 				users_element.appendChild(item);
 			}
-		}
-
-		socket.on('user joined', function(user) {
-			userlist.add(user);
-			regenerate_html_users();
 		})
-		socket.on('user left', function(user) {
-			userlist.delete(user);
-			regenerate_html_users();
+		socket.on('user joined', function(nick) {
+			var item = document.createElement('li');
+			item.textContent = `${nick} has joined the channel.`;
+			chat_element.appendChild(item);
 		})
-
+		socket.on('user left', function(nick) {
+			var item = document.createElement('li');
+			item.textContent = `${nick} has left the channel.`;
+			chat_element.appendChild(item);
+		})
 
 		form.addEventListener('submit', function(e) {
 			e.preventDefault();
@@ -63,11 +65,15 @@
 			}
 		});
 
-		socket.on('chat message', function(msg) {
+		socket.on('chat message', function({ nick, msg }) {
 			var item = document.createElement('li');
-			item.textContent = msg;
+			var nameEl = document.createElement('strong');
+			nameEl.textContent = nick + ': ';
+			item.appendChild(nameEl);
+			item.appendChild(document.createTextNode(msg));
+
+			// Add element and update scroll target from window to the messages container
 			chat_element.appendChild(item);
-			// Update scroll target from window to the messages container
 			chat_element.scrollTop = chat_element.scrollHeight;
 		});
 	</script>

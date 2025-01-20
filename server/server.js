@@ -13,19 +13,29 @@ const io = new Server(server);
 
 app.use(express.static(join(__dirname, '../public/')));
 
+// Holds every connected client's socket.id and nickname as a key-value pair
+const userlist = {}
+
 // On client connection
 io.on('connection', (socket) => {
-	console.log(`User ${socket.id} connected`);
-	io.emit('user joined', socket.id);
+	const nick = socket.handshake.auth.nick;
+	userlist[socket.id] = nick;
+	console.log(`User ${socket.id} connected with nickname ${nick}`);
+	// Only sends nicknames to clients
+	io.emit('userlist update', Object.values(userlist));
+	io.emit('user joined', nick);
 
 	socket.on('chat message', (msg) => {
-		console.log('message: ' + msg);
-		io.emit('chat message', msg);
+		console.log(`message by ${nick}: ${msg}`);
+		io.emit('chat message', { nick, msg });
 	});
 
 	socket.on('disconnect', () => {
-		console.log(`User ${socket.id} disconnected`);
-		io.emit('user left', socket.id);
+		delete userlist[socket.id];
+		console.log(`User ${socket.id} (nicknamed ${nick}) disconnected`);
+		// Only sends nicknames to clients
+		io.emit('userlist update', Object.values(userlist));
+		io.emit('user left', nick);
 	});
 });
 
