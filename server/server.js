@@ -11,14 +11,12 @@ const app = express();
 const server = createServer(app);
 const io = new Server(server);
 
-// Serves index.html
-app.get('/', (req, res) => {
-	res.sendFile(join(__dirname, '../public/', 'index.html'));
-});
+app.use(express.static(join(__dirname, '../public/')));
 
 // On client connection
 io.on('connection', (socket) => {
 	console.log(`User ${socket.id} connected`);
+	io.emit('user joined', socket.id);
 
 	socket.on('chat message', (msg) => {
 		console.log('message: ' + msg);
@@ -27,6 +25,7 @@ io.on('connection', (socket) => {
 
 	socket.on('disconnect', () => {
 		console.log(`User ${socket.id} disconnected`);
+		io.emit('user left', socket.id);
 	});
 });
 

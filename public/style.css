@@ -1,0 +1,80 @@
+body {
+	margin: 0;
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+	height: 100vh;
+	display: flex; /* To allow chat and sidebar side-by-side */
+	box-sizing: border-box;
+	overflow: hidden;
+}
+
+
+.main-area {
+	flex-grow: 1;
+	display: flex;
+	flex-direction: column;
+	border-right: 1px solid black; /* Divider line */
+}
+#chat {
+	list-style-type: none;
+	margin: 0;
+	padding: 0;
+	flex-grow: 1; /* Allows the message list to take up available space */
+	overflow-y: auto;
+}
+#chat > li {
+	padding: 0.5rem 1rem;
+	border-bottom: 2px solid #efefef;
+}
+
+
+#form {
+	background: rgba(0, 0, 0, 0.15);
+	padding: 0.25rem;
+	display: flex;
+	height: 3rem;
+	box-sizing: border-box;
+	backdrop-filter: blur(10px);
+	/*border-top: 2px solid black;*/
+}
+#input {
+	border: none;
+	padding: 0 1rem;
+	flex-grow: 1;
+	border-radius: 2rem;
+	margin: 0.25rem;
+	/*background: transparent;
+	font-family: inherit;
+	font-size: 1.2rem;*/
+}
+#input:focus { outline: none; }
+
+#form > button {
+	background: #333;
+	border: none;
+	padding: 0 1rem;
+	margin: 0.25rem;
+	border-radius: 3px;
+	outline: none;
+	color: #fff;
+	/*font-weight: bold;
+	font-size: 1.2rem;*/
+	cursor: pointer;
+}
+
+
+.sidebar {
+	width: 300px;
+	box-sizing: border-box;
+	overflow-y: auto;
+}
+.sidebar ul {
+	list-style-type: none;
+	padding: 0;
+	margin: 0;
+}
+.sidebar li {
+	border-bottom: 2px solid #efefef;
+	padding: 0.5rem;
+	margin-bottom: 0.5rem;
+	background: white;
+}
