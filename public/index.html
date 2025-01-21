@@ -15,6 +15,7 @@
 		<ol id="chat">
 			<!--li> Chat message XYZ </li-->
 		</ol>
+		<div id="typing-statusbar" aria-live="polite"></div>
 		<form id="form" action="">
 			<input id="input" autocomplete="off" /><button>Send</button>
 		</form>
@@ -37,6 +38,9 @@
 		const form_element = document.getElementById('form');
 		const input_element = document.getElementById('input');
 		const users_element = document.getElementById('users');
+		const typingbar_element = document.getElementById('typing-statusbar');
+		let typingTimeout;
+		let isTyping = false;
 
 		socket.on('userlist update', function(userlist) {
 			users_element.replaceChildren();
@@ -44,6 +48,21 @@
 				var item = document.createElement('li');
 				item.textContent = `🟢 ${nick}`;
 				users_element.appendChild(item);
+			}
+		})
+		socket.on('typers update', function(typers) {
+			switch (typers.length) {
+				case 0:
+					typingbar_element.textContent = '';
+					break;
+				case 1:
+					typingbar_element.textContent = typers[0] + ' is typing...';
+					break;
+				case 2:
+					typingbar_element.textContent = typers[0] + ' and ' + typers[1] + ' are typing...';
+					break;
+				default:
+					typingbar_element.textContent = 'Several people are typing...';
 			}
 		})
 		socket.on('user joined', function(nick) {
@@ -57,9 +76,27 @@
 			chat_element.appendChild(item);
 		})
 
+
+		input.addEventListener('input', function() {
+			if (!isTyping) {
+				isTyping = true;
+				socket.emit('started typing');
+			}
+			clearTimeout(typingTimeout);
+			typingTimeout = setTimeout(function() {
+				isTyping = false;
+				socket.emit('stopped typing');
+			}, 2000);
+		});
+
 		form.addEventListener('submit', function(e) {
 			e.preventDefault();
 			if (input.value) {
+				clearTimeout(typingTimeout);
+				if (isTyping) {
+					isTyping = false;
+					socket.emit('stopped typing');
+				}
 				socket.emit('chat message', input.value);
 				input.value = '';
 			}

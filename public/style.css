@@ -26,6 +26,16 @@ body {
 	border-bottom: 2px solid #efefef;
 }
 
+#typing-statusbar {
+	min-height: 1.5rem;
+	padding: 0.2rem 1rem;
+	font-size: 0.85rem;
+	color: #000;
+	background-color: #efefef;
+	box-sizing: border-box;
+	display: flex;
+	align-items: center;
+}
 
 #form {
 	background: rgba(0, 0, 0, 0.15);
@@ -34,7 +44,6 @@ body {
 	height: 3rem;
 	box-sizing: border-box;
 	backdrop-filter: blur(10px);
-	/*border-top: 2px solid black;*/
 }
 #input {
 	border: none;

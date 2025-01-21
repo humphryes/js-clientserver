@@ -10,17 +10,22 @@ const __dirname = dirname(__filename);
 const app = express();
 const server = createServer(app);
 const io = new Server(server);
-
 app.use(express.static(join(__dirname, '../public/')));
+
 
 // Holds every connected client's socket.id and nickname as a key-value pair
 const userlist = {}
 
+// Holds the nicknames of people who are typing
+const typerslist = new Set();
+
+
 // On client connection
 io.on('connection', (socket) => {
 	const nick = socket.handshake.auth.nick;
-	userlist[socket.id] = nick;
 	console.log(`User ${socket.id} connected with nickname ${nick}`);
+	userlist[socket.id] = nick;
+
 	// Only sends nicknames to clients
 	io.emit('userlist update', Object.values(userlist));
 	io.emit('user joined', nick);
@@ -31,13 +36,24 @@ io.on('connection', (socket) => {
 	});
 
 	socket.on('disconnect', () => {
-		delete userlist[socket.id];
 		console.log(`User ${socket.id} (nicknamed ${nick}) disconnected`);
+		delete userlist[socket.id];
+
 		// Only sends nicknames to clients
 		io.emit('userlist update', Object.values(userlist));
 		io.emit('user left', nick);
 	});
+
+	socket.on('started typing', () => {
+		typerslist.add(nick);
+		io.emit('typers update', Array.from(typerslist));
+	});
+	socket.on('stopped typing', () => {
+		typerslist.delete(nick);
+		io.emit('typers update', Array.from(typerslist));
+	});
 });
+
 
 // Listening on port 2000.
 server.listen(2000, () => {
